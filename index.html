@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al Forsan Development</title>
+  <style>
+    /* Reset */
+    * {margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', sans-serif;}
+
+    body {
+      background:#f9f9f9;
+      color:#333;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {
+      background:#121212;
+      color:#f1f1f1;
+    }
+
+    /* Top Bar */
+    .topbar {
+      text-align:center;
+      padding:10px;
+      font-size:0.95rem;
+      font-weight:bold;
+      background:#fff;
+      color:#000;
+      transition:0.3s;
+    }
+    body.dark .topbar {
+      background:#000;
+      color:#fff;
+    }
+
+    /* Navbar */
+    nav {
+      background:#004aad;
+      color:#fff;
+      padding:15px 30px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      z-index:1000;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+    nav .logo {
+      font-size:1.4rem;
+      font-weight:bold;
+    }
+    nav ul {
+      list-style:none;
+      display:flex;
+      gap:20px;
+    }
+    nav ul li {
+      cursor:pointer;
+      transition:0.3s;
+      padding:5px 10px;
+      border-radius:5px;
+    }
+    nav ul li:hover {
+      background:rgba(255,255,255,0.1);
+      color:#ffd700;
+    }
+    nav .dark-toggle {
+      cursor:pointer;
+      background:#fff;
+      color:#004aad;
+      border:none;
+      border-radius:20px;
+      padding:8px 15px;
+      font-size:0.9rem;
+      font-weight:bold;
+      transition:0.3s;
+    }
+    nav .dark-toggle:hover {
+      transform:scale(1.05);
+    }
+
+    /* Hero */
+    .hero {
+      background:url('https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1500&q=80') no-repeat center/cover;
+      height:350px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      color:white;
+      position:relative;
+    }
+    .hero::after {
+      content:'';
+      position:absolute;
+      top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,0.5);
+      z-index:0;
+    }
+    .hero > div {
+      z-index:1;
+      position:relative;
+    }
+    .hero h1 {
+      font-size:2.5rem;
+      margin-bottom:15px;
+      text-shadow:2px 2px 4px rgba(0,0,0,0.5);
+    }
+    .hero button {
+      padding:12px 25px;
+      border:none;
+      background:#ffd700;
+      color:#000;
+      font-weight:bold;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:1.1rem;
+      transition:0.3s;
+    }
+    .hero button:hover {
+      background:#ffed4e;
+      transform:translateY(-2px);
+    }
+
+    /* Search */
+    .search {
+      margin:25px auto;
+      max-width:650px;
+      display:flex;
+      gap:10px;
+      padding:0 20px;
+    }
+    .search input, .search select {
+      flex:1;
+      padding:12px;
+      border:1px solid #ccc;
+      border-radius:8px;
+      font-size:0.95rem;
+    }
+    .search button {
+      padding:12px 20px;
+      border:none;
+      background:#004aad;
+      color:#fff;
+      border-radius:8px;
+      cursor:pointer;
+      transition:0.3s;
+      font-weight:bold;
+    }
+    .search button:hover {
+      background:#003380;
+      transform:translateY(-1px);
+    }
+
+    /* Loading & Messages */
+    .message {
+      text-align:center;
+      padding:40px 20px;
+      font-size:1.1rem;
+    }
+    .loading {
+      color:#666;
+    }
+    .error {
+      color:#dc3545;
+      background:#f8d7da;
+      border:1px solid #f5c6cb;
+      border-radius:8px;
+      margin:20px;
+    }
+    .no-results {
+      color:#666;
+    }
+
+    /* Cards */
+    .cards {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:25px;
+      padding:20px;
+      max-width:1200px;
+      margin:0 auto;
+    }
+    .card {
+      background:#fff;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 4px 15px rgba(0,0,0,0.1);
+      transition:all 0.3s;
+      cursor:pointer;
+      position:relative;
+    }
+    .card:hover {
+      transform:translateY(-8px);
+      box-shadow:0 8px 25px rgba(0,0,0,0.15);
+    }
+    .card img {
+      width:100%;
+      height:200px;
+      object-fit:cover;
+      transition:0.3s;
+    }
+    .card:hover img {
+      transform:scale(1.05);
+    }
+    .card-content {
+      padding:18px;
+    }
+    .card-content h3 {
+      margin-bottom:8px;
+      font-size:1.2rem;
+      color:#004aad;
+    }
+    .card-content .price {
+      font-size:1.3rem;
+      font-weight:bold;
+      color:#28a745;
+      margin-bottom:8px;
+    }
+    .card-content .description {
+      font-size:0.9rem;
+      color:#666;
+      line-height:1.4;
+      margin-bottom:8px;
+    }
+    .card-content .category {
+      display:inline-block;
+      background:#e9ecef;
+      color:#495057;
+      padding:4px 8px;
+      border-radius:15px;
+      font-size:0.8rem;
+      font-weight:500;
+    }
+    
+    body.dark .card {
+      background:#1e1e1e;
+      color:#fff;
+    }
+    body.dark .card-content h3 {
+      color:#4dabf7;
+    }
+    body.dark .card-content .description {
+      color:#adb5bd;
+    }
+    body.dark .card-content .category {
+      background:#495057;
+      color:#f8f9fa;
+    }
+    body.dark .search input, body.dark .search select {
+      background:#1e1e1e;
+      color:#fff;
+      border:1px solid #555;
+    }
+
+    /* Modal */
+    .modal {
+      display:none;
+      position:fixed;
+      z-index:2000;
+      left:0;top:0;
+      width:100%;height:100%;
+      background:rgba(0,0,0,0.8);
+      overflow-y:auto;
+    }
+    .modal-content {
+      background:#fff;
+      margin:2% auto;
+      border-radius:12px;
+      width:90%;
+      max-width:800px;
+      position:relative;
+      animation:modalSlide 0.3s ease;
+    }
+    body.dark .modal-content {
+      background:#1e1e1e;
+      color:#fff;
+    }
+    @keyframes modalSlide {
+      from {opacity:0; transform:translateY(-50px);}
+      to {opacity:1; transform:translateY(0);}
+    }
+    .modal-header {
+      padding:20px;
+      border-bottom:1px solid #eee;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    body.dark .modal-header {
+      border-bottom:1px solid #444;
+    }
+    .modal-header h2 {
+      color:#004aad;
+    }
+    body.dark .modal-header h2 {
+      color:#4dabf7;
+    }
+    .close {
+      cursor:pointer;
+      font-size:2rem;
+      color:#666;
+      transition:0.3s;
+    }
+    .close:hover {
+      color:#000;
+    }
+    body.dark .close:hover {
+      color:#fff;
+    }
+    .modal-body {
+      padding:20px;
+    }
+    .modal-images {
+      margin-bottom:20px;
+    }
+    .modal-images img {
+      width:100%;
+      max-height:300px;
+      object-fit:cover;
+      border-radius:8px;
+      margin-bottom:10px;
+    }
+    .modal-videos video {
+      width:100%;
+      border-radius:8px;
+      margin-bottom:10px;
+    }
+    .modal-info {
+      display:grid;
+      gap:15px;
+    }
+    .info-item {
+      display:flex;
+      justify-content:space-between;
+      padding:10px 0;
+      border-bottom:1px solid #eee;
+    }
+    body.dark .info-item {
+      border-bottom:1px solid #444;
+    }
+    .info-label {
+      font-weight:bold;
+      color:#004aad;
+    }
+    body.dark .info-label {
+      color:#4dabf7;
+    }
+
+    /* Scroll To Top */
+    #toTop {
+      position:fixed;
+      bottom:30px;right:30px;
+      background:#004aad;
+      color:#fff;
+      border:none;
+      border-radius:50%;
+      width:50px;height:50px;
+      cursor:pointer;
+      display:none;
+      font-size:1.2rem;
+      transition:0.3s;
+      box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    }
+    #toTop:hover {
+      background:#003380;
+      transform:translateY(-2px);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav {
+        padding:10px 20px;
+      }
+      nav ul {
+        display:none;
+      }
+      .hero h1 {
+        font-size:2rem;
+      }
+      .search {
+        flex-direction:column;
+        gap:10px;
+      }
+      .cards {
+        grid-template-columns:1fr;
+        padding:15px;
+      }
+      .modal-content {
+        width:95%;
+        margin:5% auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">الفرسان للتطوير العقاري</div>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">Al Forsan Development</div>
+    <ul>
+      <li onclick="scrollToSection('hero')">Home</li>
+      <li onclick="scrollToSection('adsContainer')">Properties</li>
+      <li>About</li>
+      <li>Contact</li>
+    </ul>
+    <button class="dark-toggle">🌙</button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div>
+      <h1>Discover Your Dream Property</h1>
+      <button onclick="scrollToSection('adsContainer')">Explore Properties</button>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <div class="search">
+    <input id="searchInput" type="text" placeholder="Search properties..." onkeyup="handleSearch()">
+    <select id="filterCategory" onchange="loadAds()">
+      <option value="">All Categories</option>
+      <option value="villa">Villa</option>
+      <option value="apartment">Apartment</option>
+      <option value="project">Project</option>
+    </select>
+    <button onclick="loadAds()">🔍 Search</button>
+  </div>
+
+  <!-- Ads Cards -->
+  <div class="cards" id="adsContainer"></div>
+
+  <!-- Property Details Modal -->
+  <div id="propertyModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Property Details</h2>
+        <span class="close" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Content will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll To Top -->
+  <button id="toTop">↑</button>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbLytLmCWW-cy3SY80Yz7HQdaqog5ONKE",
+      authDomain: "youssef-4170d.firebaseapp.com",
+      projectId: "youssef-4170d",
+      storageBucket: "youssef-4170d.appspot.com",
+      messagingSenderId: "333881327588",
+      appId: "1:333881327588:android:e52a39b64cccd975f551f1",
+      databaseURL: "https://youssef-4170d-default-rtdb.firebaseio.com"
+    };
+
+    // Init Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let allAds = [];
+
+    // Load Ads
+    async function loadAds() {
+      const container = document.getElementById("adsContainer");
+      container.innerHTML = '<div class="message loading">🔄 Loading properties...</div>';
+
+      try {
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const category = document.getElementById("filterCategory").value;
+
+        // Get all ads first
+        const snapshot = await db.collection("ads").orderBy("createdAt", "desc").get();
+        allAds = [];
+
+        snapshot.forEach(doc => {
+          allAds.push({
+            id: doc.id,
+            ...doc.data()
+          });
+        });
+
+        // Filter ads
+        let filteredAds = allAds;
+
+        if (category) {
+          filteredAds = filteredAds.filter(ad => ad.category === category);
+        }
+
+        if (search) {
+          filteredAds = filteredAds.filter(ad => 
+            ad.title.toLowerCase().includes(search) ||
+            ad.description.toLowerCase().includes(search) ||
+            ad.category.toLowerCase().includes(search)
+          );
+        }
+
+        displayAds(filteredAds);
+
+      } catch (error) {
+        console.error("Error loading ads:", error);
+        container.innerHTML = '<div class="message error">❌ Error loading properties. Please try again later.</div>';
+      }
+    }
+
+    // Display Ads
+    function displayAds(ads) {
+      const container = document.getElementById("adsContainer");
+      
+      if (ads.length === 0) {
+        container.innerHTML = '<div class="message no-results">🔍 No properties found matching your criteria.</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+
+      ads.forEach(ad => {
+        const card = document.createElement("div");
+        card.className = "card";
+        
+        const imageUrl = (ad.images && ad.images.length > 0) ? ad.images[0] : 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=60';
+        
+        card.innerHTML = `
+          <img src="${imageUrl}" alt="${ad.title}" onerror="this.src='https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=400&q=60'">
+          <div class="card-content">
+            <h3>${ad.title || 'Untitled Property'}</h3>
+            <div class="price">$${ad.price ? ad.price.toLocaleString() : 'Price on request'}</div>
+            <div class="description">${ad.description ? ad.description.substring(0,80) + '...' : 'No description available'}</div>
+            <span class="category">${ad.category || 'Property'}</span>
+          </div>
+        `;
+        
+        card.onclick = () => showPropertyDetails(ad);
+        container.appendChild(card);
+      });
+    }
+
+    // Show Property Details
+    function showPropertyDetails(ad) {
+      const modal = document.getElementById("propertyModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+
+      modalTitle.textContent = ad.title || 'Property Details';
+
+      let imagesHtml = '';
+      if (ad.images && ad.images.length > 0) {
+        imagesHtml = '<div class="modal-images">';
+        ad.images.forEach(imageUrl => {
+          imagesHtml += `<img src="${imageUrl}" alt="${ad.title}" onerror="this.style.display='none'">`;
+        });
+        imagesHtml += '</div>';
+      }
+
+      let videosHtml = '';
+      if (ad.videos && ad.videos.length > 0) {
+        videosHtml = '<div class="modal-videos">';
+        ad.videos.forEach(videoUrl => {
+          videosHtml += `<video controls><source src="${videoUrl}" type="video/mp4">Your browser does not support the video tag.</video>`;
+        });
+        videosHtml += '</div>';
+      }
+
+      modalBody.innerHTML = `
+        ${imagesHtml}
+        ${videosHtml}
+        <div class="modal-info">
+          <div class="info-item">
+            <span class="info-label">Price:</span>
+            <span>$${ad.price ? ad.price.toLocaleString() : 'Price on request'}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Category:</span>
+            <span>${ad.category || 'Not specified'}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Description:</span>
+            <span>${ad.description || 'No description available'}</span>
+          </div>
+          ${ad.images ? `
+          <div class="info-item">
+            <span class="info-label">Images:</span>
+            <span>${ad.images.length} image(s)</span>
+          </div>` : ''}
+          ${ad.videos ? `
+          <div class="info-item">
+            <span class="info-label">Videos:</span>
+            <span>${ad.videos.length} video(s)</span>
+          </div>` : ''}
+        </div>
+      `;
+
+      modal.style.display = "block";
+      document.body.style.overflow = "hidden";
+    }
+
+    // Close Modal
+    function closeModal() {
+      document.getElementById("propertyModal").style.display = "none";
+      document.body.style.overflow = "auto";
+    }
+
+    // Search with delay
+    let searchTimeout;
+    function handleSearch() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        loadAds();
+      }, 500);
+    }
+
+    // Scroll to section
+    function scrollToSection(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Dark Mode Toggle
+    const toggle = document.querySelector('.dark-toggle');
+    
+    // Load saved theme
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark');
+      toggle.textContent = "☀️";
+    }
+
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      toggle.textContent = isDark ? "☀️" : "🌙";
+      localStorage.setItem('darkMode', isDark);
+    });
+
+    // Scroll To Top
+    const toTop = document.getElementById("toTop");
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 300) {
+        toTop.style.display = "block";
+      } else {
+        toTop.style.display = "none";
+      }
+    });
+    toTop.addEventListener("click", () => {
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', (event) => {
+      const modal = document.getElementById("propertyModal");
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Load ads on page load
+    loadAds();
+  </script>
+</body>
+</html>
